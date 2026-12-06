@@ -69,7 +69,7 @@ const TITULOS = [[30, 'Lenda da Forja'], [20, 'Titã'], [15, 'Aço'], [10, 'Forj
 const titulo = n => TITULOS.find(([m]) => n >= m)[1];
 
 /* ============================== estado ============================== */
-const blankLog = () => ({ m: [false, false, false, false, false, false], agua: 0, passos: 0, fibra: 0, cre: false, whey: false, bolsa: false, cama: false, cook: false, enjoo: false, w: null });
+const blankLog = () => ({ m: [false, false, false, false, false, false], agua: 0, passos: 0, fibra: 0, cre: false, whey: false, bolsa: false, cama: false, cook: false, ativ: false, enjoo: false, w: null });
 const BLANK = blankLog();
 const novoEstado = () => ({
   v: 1, onboard: false, nome: 'Guilherme', inicio: dkey(NOW()), base: 98.0, dias: [0, 2, 4], aplic: null,
@@ -113,7 +113,7 @@ function xpComida(l, k) {
 function xpDia(k) {
   const l = S.logs[k]; if (!l) return 0;
   let x = xpComida(l, k);
-  if (l.bolsa) x += 5; if (l.cama) x += 15; if (l.cook) x += 40;
+  if (l.bolsa) x += 5; if (l.cama) x += 15; if (l.cook) x += 40; if (l.ativ) x += 10;
   if (treinou(l)) x += 60;
   if (l.w && l.w.xpRec) x += l.w.xpRec;
   return x;
@@ -135,6 +135,7 @@ const xpTotal = () => Object.keys(S.logs).reduce((a, k) => a + xpDia(k), 0) + xp
 function missoes(k) {
   const l = lg(k), out = [], d = dow(k);
   if (d === 0) out.push({ id: 'ci', h: '—', t: 'Check-in de segunda · pesagem ao acordar', xp: 30, cor: '#C6F135', done: checkinSemana(k) });
+  out.push({ id: 'ativ', h: '06:30', t: 'Ativação ao acordar · prancha + flexão (série simples)', xp: 10, cor: '#FFA866', done: l.ativ });
   REFEICOES.forEach((r, i) => {
     if (r.extra) return;
     out.push({ id: 'm' + i, h: r.h, t: r.mis, xp: i === 3 ? 25 : 15, cor: '#2FD18B', done: l.m[i] });
@@ -511,6 +512,7 @@ function vTrofeus() {
     { t: 'Proteína ≥ 115 g', c: '#2FD18B', f: gProt },
     { t: 'Fibra ≥ 25 g', c: '#FFC53D', f: gFibra },
     { t: 'Whey + creatina', c: '#2FD18B', f: l => l.whey && l.cre },
+    { t: 'Ativação ao acordar', c: '#FFA866', f: l => l.ativ },
     { t: 'Cama 22:30', c: '#A78BFA', f: l => l.cama }
   ];
   const conq = CONQ.map(c => ({ ...c, on: !!S.conq[c.id] || c.ok() }));
@@ -547,7 +549,7 @@ function vRegras() {
       <tr><td>Treino completo (modo leve conta igual)</td><td>+60</td></tr><tr><td>Novo recorde de carga (por exercício)</td><td>+20</td></tr>
       <tr><td>Refeição do plano registrada</td><td>+15</td></tr><tr><td>Meta de proteína (≥ 115 g, ou 100 g em dia de enjoo)</td><td>+25</td></tr>
       <tr><td>Água 2,5 L</td><td>+20</td></tr><tr><td>Meta de passos do dia</td><td>+20</td></tr><tr><td>Fibra ≥ 25 g</td><td>+10</td></tr>
-      <tr><td>Creatina · whey</td><td>+5 cada</td></tr><tr><td>Bolsa pronta 21:30 · cama 22:30</td><td>+5 · +15</td></tr>
+      <tr><td>Creatina · whey</td><td>+5 cada</td></tr><tr><td>Bolsa pronta 21:30 · cama 22:30</td><td>+5 · +15</td></tr><tr><td>Ativação ao acordar (prancha + flexão, série simples)</td><td>+10</td></tr>
       <tr><td>Pesagem de segunda · cintura · foto do mês</td><td>+30 · +20 · +30</td></tr><tr><td>Domingo de cozinhar a semana</td><td>+40</td></tr><tr><td>Chefão de fase derrotado</td><td>+200 a +500</td></tr></table></section>
     <section class="card"><h2 class="bc" style="font-size:24px;margin-bottom:6px">NÍVEIS E TÍTULOS</h2>
       <p style="font-size:14px;line-height:1.55;margin:0">Para passar do nível N: <b>150 × N + 50 XP</b>. Um dia completo rende cerca de 250 XP, então você sobe de nível a cada 2 ou 3 dias no começo.</p>
@@ -677,7 +679,7 @@ const AC = {
       if (id[0] === 'm' && id.length === 2) {
         const i = +id[1]; l.m[i] = !l.m[i];
         if (i === 3) { l.whey = l.m[3]; l.cre = l.m[3]; }
-      } else if (id === 'bolsa' || id === 'cama' || id === 'cook') l[id] = !l[id];
+      } else if (id === 'bolsa' || id === 'cama' || id === 'cook' || id === 'ativ') l[id] = !l[id];
     });
   },
   leve() { commit(() => { const l = L(today()); l.enjoo = !l.enjoo; }); },

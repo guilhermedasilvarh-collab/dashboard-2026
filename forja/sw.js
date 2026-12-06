@@ -1,5 +1,5 @@
 // Service worker do Forja. Escopo próprio (/forja/), separado do Dashboard 2026.
-const CACHE = 'forja-cache-v2';
+const CACHE = 'forja-cache-v3';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png',
   './fonts/barlow-condensed-latin-700-normal.woff2', './fonts/barlow-condensed-latin-800-normal.woff2', './fonts/barlow-condensed-latin-800-italic.woff2',
   './fonts/inter-latin-500-normal.woff2', './fonts/inter-latin-600-normal.woff2', './fonts/inter-latin-700-normal.woff2', './fonts/inter-latin-800-normal.woff2'];
