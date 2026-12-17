@@ -7,7 +7,7 @@ Status: 🟡 aberta · 🟢 decidida · 🔁 substituída
 
 ---
 
-## D-001 🟡 Onde o núcleo roda (hospedagem e linguagem)
+## D-001 🟢 Onde o núcleo roda (hospedagem e linguagem)
 
 | Opção | Custo | Prós | Contras |
 | --- | --- | --- | --- |
@@ -17,7 +17,9 @@ Status: 🟡 aberta · 🟢 decidida · 🔁 substituída
 
 Recomendação: **A**. Continuidade com o que já funciona e custo zero real.
 
-## D-002 🟡 O cérebro (modelo e custo)
+**Decidido em 17/12/2026: A — Cloudflare Workers + D1 + Cron, TypeScript.**
+
+## D-002 🟢 O cérebro (modelo e custo)
 
 O Claude **não** é coberto pela assinatura do claude.ai: a API é paga por uso.
 Estimativa para a fase 1, ~100 interações/dia, ~3 mil tokens de entrada e
@@ -34,7 +36,12 @@ Regra das lições: **medir antes de descer de modelo**. Proposta: começar com
 uma camada barata para a fase 1, medir custo **por tarefa concluída** e taxa
 de rascunho aceito, e só então decidir.
 
-## D-003 🟡 Canal e voz da fase 1
+**Decidido em 17/12/2026: Haiku 5.5 na fase 1, medindo custo por tarefa e
+aceitação dos rascunhos; sobe de modelo só onde a medida mostrar falta de
+qualidade.** O custo e o modelo usados aparecem no diagnóstico do sistema
+(lição 13: saldo antes de código).
+
+## D-003 🟢 Canal e voz da fase 1
 
 | Opção | Custo | Voz |
 | --- | --- | --- |
@@ -45,6 +52,14 @@ de rascunho aceito, e só então decidir.
 Recomendação: **A** agora, **B** quando chegarmos ao design. Ambos consomem o
 mesmo núcleo (regra "uma pergunta, uma fonte").
 
+**Decidido em 17/12/2026: B — PWA própria.** Consequências aceitas:
+- a fase 1 ganha uma interface **funcional mínima** (sem acabamento); o
+  design de verdade continua sendo a última etapa, no Claude Design System;
+- voz pela Web Speech API do navegador (grátis). Bom no Chrome/Android; no
+  iPhone o suporte é parcial — se falhar, o plano B é gravar o áudio e
+  transcrever no servidor (Whisper em camada gratuita);
+- lembrete proativo exige notificação push da PWA (Web Push, grátis).
+
 ## D-004 🟡 Onde o código mora
 
 | Opção | Prós | Contras |
@@ -54,7 +69,16 @@ mesmo núcleo (regra "uma pergunta, uma fonte").
 
 Recomendação: **A**. Esta carta pode ir junto na mudança.
 
-## D-005 🟡 Contas a conectar primeiro
+## D-005 🟢 Contas a conectar primeiro
 
 Google (Calendar + Gmail) e/ou Microsoft 365 (Outlook + Teams)? Quais contas:
 pessoal, trabalho, ambas? Define o primeiro conector e o escopo de permissão OAuth.
+
+**Decidido em 17/12/2026: Google pessoal + Microsoft 365.**
+- Google: Calendar + Gmail via OAuth, começando com escopo de leitura e rascunho.
+- Microsoft: Outlook + agenda via Microsoft Graph. Se a conta for de
+  trabalho, o administrador da empresa pode precisar aprovar o acesso —
+  verificar antes de construir o conector.
+- Os dois conectores implementam a mesma interface (agenda, e-mail), para o
+  núcleo não saber de qual fornecedor veio o dado — e o texto sempre diz
+  (lição 2: "Agenda Google pessoal", "Outlook").
