@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/api/openapi.json", "destination": "/api/openapi" },
+    { "source": "/api/v1/:path*", "destination": "/api/v1/roteador" }
+  ],
+  "functions": {
+    "api/**/*.js": { "maxDuration": 15 }
+  }
+}

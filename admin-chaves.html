@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Chaves de API — Órbita</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1030;--sur:#151B46;--sur2:#1B2152;--line:rgba(255,255,255,0.14);--line2:rgba(255,255,255,0.3);--ink:#F4F5FB;--sub:#A9AEDB;
+  --pri:#6C5CE7;--pri-ink:#FFFFFF;--pos:#2ECC71;--pos2:rgba(46,204,113,0.16);--warn:#F5A623;--warn2:rgba(245,166,35,0.18);
+  --neg:#E25555;--neg-ink:#FFFFFF;--neg2:rgba(226,85,85,0.14);
+  --font-sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;--font-display:'Fraunces',Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--ink);min-height:100vh;font-size:16px;line-height:1.4;}
+.main{max-width:480px;margin:0 auto;}
+.page{padding:0 20px 40px;}
+.top2{padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between;}
+.brand{display:flex;align-items:center;gap:10px;font:700 16px var(--font-sans);}
+.brand i{width:32px;height:32px;border-radius:9px;background:var(--pri);color:var(--pri-ink);display:grid;place-items:center;font:700 16px var(--font-display);font-style:normal;}
+.back{font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:4px;}
+.title{margin:16px 0 0;font:500 38px/1 var(--font-display);letter-spacing:-.025em;}
+.note{font-size:14px;color:var(--sub);line-height:1.5;margin-top:12px;}
+.sh{margin:36px 0 6px;}
+.sh h2{margin:0;font:500 24px/1.1 var(--font-display);letter-spacing:-.02em;}
+.field{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.field label{font-size:13px;font-weight:700;color:var(--sub);}
+input.input,select.input{min-height:48px;width:100%;padding:0 16px;border-radius:10px;border:2px solid var(--line2);background:var(--sur);color:var(--ink);font:600 15px var(--font-sans);}
+.escopo-warn{display:none;font-size:13px;color:var(--warn);font-weight:700;background:var(--warn2);border-radius:10px;padding:10px 12px;margin-top:-2px;}
+.aform{display:grid;gap:12px;margin-top:16px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:14px;font-size:15px;font-weight:800;background:var(--ink);color:var(--bg);cursor:pointer;width:100%;text-decoration:none;}
+.btn.primary{background:var(--pri);color:var(--pri-ink);}
+.btn.danger{background:var(--neg);color:var(--neg-ink);}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line2);}
+.btn[disabled]{opacity:.5;cursor:not-allowed;}
+.chave-box{background:var(--pos2);border:1.5px solid var(--pos);border-radius:12px;padding:16px;margin-top:16px;display:none;}
+.chave-box .lbl{font-size:13px;font-weight:700;color:var(--pos);}
+.chave-box code{display:block;margin-top:8px;font-size:13px;font-family:ui-monospace,monospace;word-break:break-all;background:var(--sur);border-radius:8px;padding:10px;}
+.chave-box .warn-txt{font-size:13px;color:var(--warn);font-weight:700;margin-top:10px;}
+.lista{margin-top:16px;display:flex;flex-direction:column;gap:10px;}
+.item{background:var(--sur);border:1px solid var(--line);border-radius:12px;padding:14px;}
+.item .ln1{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.item .nm{font-weight:800;font-size:15px;}
+.item .st{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;}
+.item .st.ativa{background:var(--pos2);color:var(--pos);}
+.item .st.revogada{background:var(--neg2);color:var(--neg);}
+.item .meta{font-size:12px;color:var(--sub);margin-top:6px;}
+.item .rev{margin-top:10px;min-height:38px;font-size:13px;padding:0 16px;}
+.log{background:var(--sur);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:16px;font-size:12px;font-family:ui-monospace,monospace;white-space:pre-wrap;max-height:200px;overflow:auto;min-height:40px;line-height:1.7;}
+.g{color:var(--pos);} .r{color:var(--neg);} .a{color:var(--warn);} .b{color:#7AA2FF;}
+</style>
+</head>
+<body>
+<div class="main">
+  <div class="top2">
+    <div class="brand"><i>Ó</i>Órbita</div>
+    <a class="back" href="./"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>Voltar</a>
+  </div>
+  <div class="page">
+    <h1 class="title">Chaves de API</h1>
+    <p class="note">Cria chaves pra ligar um agente externo (como o Muse) na API da Órbita, sem precisar mexer em Terminal. Escolha <b>leitura</b> (só vê seus dados) ou <b>escrita</b> (também pode criar e alterar itens, avançar fases etc).</p>
+
+    <div class="sh"><h2>Nova chave</h2></div>
+    <div class="aform">
+      <div class="field"><label for="nome">Nome da chave (pra você lembrar quem usa)</label><input id="nome" class="input" placeholder="ex: muse-leitura" value="muse-leitura"></div>
+      <div class="field"><label for="escopo">Acesso</label>
+        <select id="escopo" class="input" onchange="aoMudarEscopo()">
+          <option value="read">Leitura — só consulta seus dados</option>
+          <option value="write">Escrita — também cria/altera itens, avança fases, etc</option>
+        </select>
+      </div>
+      <div class="escopo-warn" id="escopo-warn">⚠️ Essa chave vai poder <b>alterar seus dados da Órbita</b> (criar itens, mudar status/nota/fase). Dê um nome que te ajude a saber quem está usando, e só compartilhe com quem você confia.</div>
+      <button class="btn primary full" id="btn-criar" onclick="criarChave()" disabled>Criar chave de leitura</button>
+    </div>
+
+    <div class="chave-box" id="chave-box">
+      <div class="lbl">✅ Chave criada — copie agora</div>
+      <code id="chave-valor"></code>
+      <button class="btn ghost full" style="margin-top:10px" onclick="copiarChave()">Copiar chave</button>
+      <div class="warn-txt">⚠️ Ela só aparece essa uma vez. Cole direto no cofre/variável de ambiente do Muse — não guarde em bloco de notas nem mande por mensagem.</div>
+    </div>
+
+    <div class="sh"><h2>Chaves existentes</h2></div>
+    <div class="lista" id="lista">Carregando...</div>
+
+    <div class="log" id="log" style="display:none"></div>
+  </div>
+</div>
+
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+const FC={
+  apiKey:"AIzaSyA6VoDm816XTTNiMW_hsuEI3QHezdg8q7s",
+  authDomain:"dashboard-2026-19660.firebaseapp.com",
+  databaseURL:"https://dashboard-2026-19660-default-rtdb.firebaseio.com",
+  projectId:"dashboard-2026-19660",
+  storageBucket:"dashboard-2026-19660.firebasestorage.app",
+  messagingSenderId:"1080362311212",
+  appId:"1:1080362311212:web:c8a71d4cc2d8c3d5a6bb89"
+};
+
+const app=initializeApp(FC);
+const auth=getAuth(app);
+let ULTIMA_CHAVE='';
+let USER=null;
+
+const log=document.getElementById('log');
+function mostrarErro(msg){
+  log.style.display='block';
+  log.innerHTML='<span class="r">❌ '+msg+'</span>';
+}
+
+async function tokenAtual(){
+  if(!USER)throw new Error('Não está logado.');
+  return USER.getIdToken();
+}
+
+onAuthStateChanged(auth, async u=>{
+  USER=(u&&!u.isAnonymous)?u:null;
+  if(USER){
+    document.getElementById('btn-criar').disabled=false;
+    await carregarLista();
+  }else{
+    mostrarErro('Não está logado. Acesse a Órbita primeiro (faça login em index.html) e volte aqui.');
+    document.getElementById('lista').innerHTML='';
+  }
+});
+
+window.aoMudarEscopo=function(){
+  const escopo=document.getElementById('escopo').value;
+  document.getElementById('escopo-warn').style.display=escopo==='write'?'block':'none';
+  document.getElementById('btn-criar').textContent='Criar chave de '+(escopo==='write'?'escrita':'leitura');
+};
+
+function fmtData(iso){
+  if(!iso)return'—';
+  try{return new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});}catch{return iso;}
+}
+
+async function carregarLista(){
+  const el=document.getElementById('lista');
+  try{
+    const token=await tokenAtual();
+    const r=await fetch('/api/admin/chaves',{headers:{Authorization:'Bearer '+token}});
+    const j=await r.json();
+    if(!r.ok)throw new Error((j&&j.erro&&j.erro.mensagem)||'Erro ao listar chaves.');
+    const itens=j.dados||[];
+    if(!itens.length){el.innerHTML='<p class="note">Nenhuma chave criada ainda.</p>';return;}
+    el.innerHTML=itens.map(function(k){
+      const revogada=!!k.revogada_em;
+      return'<div class="item">'
+        +'<div class="ln1"><span class="nm">'+k.nome+'</span><span class="st '+(revogada?'revogada':'ativa')+'">'+(revogada?'revogada':'ativa · '+k.escopo)+'</span></div>'
+        +'<div class="meta">Criada em '+fmtData(k.criada_em)+(k.ultimo_uso_em?' · último uso '+fmtData(k.ultimo_uso_em):' · nunca usada')+'</div>'
+        +(revogada?'':'<button class="btn danger rev" onclick="revogarChave(\''+k.id+'\')">Revogar</button>')
+      +'</div>';
+    }).join('');
+  }catch(e){
+    mostrarErro(e.message);
+  }
+}
+
+window.criarChave=async function(){
+  const nome=document.getElementById('nome').value.trim();
+  if(!nome){mostrarErro('Informe um nome pra chave.');return;}
+  const escopo=document.getElementById('escopo').value;
+  if(escopo==='write'&&!confirm('Criar uma chave de ESCRITA? Quem tiver ela vai poder criar/alterar itens da Órbita, não só ler.'))return;
+  const btn=document.getElementById('btn-criar');
+  btn.disabled=true;
+  log.style.display='none';
+  try{
+    const token=await tokenAtual();
+    const r=await fetch('/api/admin/chaves',{
+      method:'POST',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({nome,escopo})
+    });
+    const j=await r.json();
+    if(!r.ok)throw new Error((j&&j.erro&&j.erro.mensagem)||'Erro ao criar chave.');
+    ULTIMA_CHAVE=j.dados.chave;
+    document.getElementById('chave-valor').textContent=ULTIMA_CHAVE;
+    document.getElementById('chave-box').style.display='block';
+    await carregarLista();
+  }catch(e){
+    mostrarErro(e.message);
+  }finally{
+    btn.disabled=false;
+  }
+};
+
+window.copiarChave=async function(){
+  try{
+    await navigator.clipboard.writeText(ULTIMA_CHAVE);
+    log.style.display='block';
+    log.innerHTML='<span class="g">✅ Chave copiada. Cole direto no cofre do Muse.</span>';
+  }catch{
+    mostrarErro('Não consegui copiar automaticamente — selecione o texto da chave manualmente.');
+  }
+};
+
+window.revogarChave=async function(id){
+  if(!confirm('Revogar essa chave? Quem estiver usando ela (ex: o Muse) perde o acesso na hora.'))return;
+  try{
+    const token=await tokenAtual();
+    const r=await fetch('/api/admin/chaves?id='+encodeURIComponent(id),{method:'DELETE',headers:{Authorization:'Bearer '+token}});
+    const j=await r.json();
+    if(!r.ok)throw new Error((j&&j.erro&&j.erro.mensagem)||'Erro ao revogar chave.');
+    await carregarLista();
+  }catch(e){
+    mostrarErro(e.message);
+  }
+};
+</script>
+</body>
+</html>
