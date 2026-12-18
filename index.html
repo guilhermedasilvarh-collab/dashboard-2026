@@ -93,7 +93,7 @@
         .nav-btn .nb-lv { margin-left: auto; font: 800 0.72rem var(--font-display); color: #8F92C4; }
         .side-foot { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
         .side-foot .sync-status-text { font-size: 0.72rem; text-align: center; color: var(--text-sidebar); }
-        .btn-ghost-dark { border: 0; width: 100%; background: rgba(255,255,255,0.06); color: #fff; border-radius: var(--r-sm); padding: 9px 12px; font: 700 0.82rem var(--font-body); cursor: pointer; }
+        .btn-ghost-dark { border: 0; width: 100%; background: rgba(255,255,255,0.06); color: #fff; border-radius: var(--r-sm); padding: 9px 12px; font: 700 0.82rem var(--font-body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-ghost-dark:hover { background: rgba(255,255,255,0.12); }
 
         /* ===== Área principal ===== */
@@ -996,6 +996,7 @@
                     ${worlds}
                 </nav>
                 <div class="side-foot">
+                    <a class="btn-ghost-dark" href="forja/">${icon('flame', 16)} Abrir Forja</a>
                     <button class="btn-ghost-dark" onclick="exportData()"><i class="bi bi-download"></i> Fazer backup</button>
                     <div class="sync-status-text">${escapeHtml(syncStatus)}</div>
                 </div>`;
@@ -1420,6 +1421,7 @@
                     <span class="sync-status-text muted" style="flex:1;font-size:.84rem;font-weight:600">${escapeHtml(syncStatus)}</span>
                     <button class="btn-3d btn-light3 btn-xs" onclick="exportData()"><i class="bi bi-download"></i> Fazer backup</button>
                 </section>
+                <a class="btn-3d btn-light3 btn-xs" href="forja/" style="display:inline-flex;align-items:center;gap:6px;width:fit-content">${icon('flame', 16)} Abrir Forja</a>
             </div>`;
         }
         function setTitle(t) { gameState.titulo = t; saveGame(); renderAll(); }
