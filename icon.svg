@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#1B2152"/>
+      <stop offset="0.55" stop-color="#101536"/>
+      <stop offset="1" stop-color="#080B20"/>
+    </linearGradient>
+    <radialGradient id="planet" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#FFE29A"/>
+      <stop offset="0.5" stop-color="#FFB454"/>
+      <stop offset="1" stop-color="#F0713A"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FF9A4D" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#FF9A4D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ringBack" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6F7DFF"/>
+      <stop offset="0.5" stop-color="#4C5AC4" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#8FD6FF"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6F7DFF"/>
+      <stop offset="1" stop-color="#8FD6FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- estrelas -->
+  <g fill="#FFFFFF">
+    <circle cx="200" cy="230" r="7" opacity="0.7"/>
+    <circle cx="820" cy="190" r="5" opacity="0.55"/>
+    <circle cx="860" cy="780" r="8" opacity="0.6"/>
+    <circle cx="170" cy="760" r="5" opacity="0.5"/>
+    <circle cx="640" cy="130" r="4" opacity="0.5"/>
+    <circle cx="380" cy="900" r="4" opacity="0.45"/>
+  </g>
+  <circle cx="512" cy="512" r="420" fill="url(#halo)"/>
+  <g transform="translate(512 512) scale(1.12) rotate(-24)">
+    <!-- metade de trás da órbita -->
+    <path d="M-345 0 A345 122 0 0 1 345 0" fill="none" stroke="url(#ringBack)" stroke-width="34" stroke-linecap="round"/>
+    <!-- planeta -->
+    <g transform="rotate(24)"><circle r="165" fill="url(#planet)"/></g>
+    <!-- metade da frente da órbita -->
+    <path d="M-345 0 A345 122 0 0 0 345 0" fill="none" stroke="url(#ring)" stroke-width="34" stroke-linecap="round"/>
+    <!-- satélite -->
+    <circle cx="172" cy="106" r="42" fill="#0B0F2B"/>
+    <circle cx="172" cy="106" r="32" fill="#F4F7FF"/>
+  </g>
+</svg>

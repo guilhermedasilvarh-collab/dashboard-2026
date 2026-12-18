@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="22%" r="95%">
+      <stop offset="0" stop-color="#1E232C"/>
+      <stop offset="0.6" stop-color="#12151B"/>
+      <stop offset="1" stop-color="#0A0C10"/>
+    </radialGradient>
+    <linearGradient id="lime" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D6FA55"/>
+      <stop offset="1" stop-color="#C6F135"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="55%" r="50%">
+      <stop offset="0" stop-color="#C6F135" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#C6F135" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="512" cy="540" r="520" fill="url(#glow)"/>
+  <g transform="translate(512 512) scale(1.15) skewX(-12) translate(-525 -515)" stroke-linejoin="round">
+    <!-- sombra sólida (como os botões do app) -->
+    <path id="f" d="M330 250 H720 V370 H460 V480 H640 V590 H460 V780 H330 Z" transform="translate(0 26)" fill="#7FA012" stroke="#7FA012" stroke-width="26"/>
+    <path d="M330 250 H720 V370 H460 V480 H640 V590 H460 V780 H330 Z" fill="url(#lime)" stroke="#C6F135" stroke-width="26"/>
+  </g>
+</svg>

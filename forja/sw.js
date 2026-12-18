@@ -1,6 +1,8 @@
 // Service worker do Forja. Escopo próprio (/forja/), separado do Dashboard 2026.
-const CACHE = 'forja-cache-v3';
-const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png',
+const CACHE = 'forja-cache-v4';
+const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json',
+  './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
+  './apple-touch-icon.png', './favicon.ico', './favicon-16.png', './favicon-32.png',
   './fonts/barlow-condensed-latin-700-normal.woff2', './fonts/barlow-condensed-latin-800-normal.woff2', './fonts/barlow-condensed-latin-800-italic.woff2',
   './fonts/inter-latin-500-normal.woff2', './fonts/inter-latin-600-normal.woff2', './fonts/inter-latin-700-normal.woff2', './fonts/inter-latin-800-normal.woff2'];
 
