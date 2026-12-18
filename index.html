@@ -370,6 +370,20 @@
         @keyframes toastIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
         .btn-save-float { position: fixed; top: 16px; right: 16px; z-index: 1500; display: none; border-radius: 999px; padding: 7px 13px; font: 700 0.78rem var(--font-body); background: #15803D; color: #fff; box-shadow: 0 3px 0 #14532D; transition: opacity 0.3s; pointer-events: none; }
 
+        /* Tela de login: trava o acesso até autenticar de verdade (substitui o login anônimo) */
+        .auth-gate { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg,#1B2152 0%,#101536 55%,#080B20 100%); padding: 20px; }
+        .auth-gate[hidden] { display: none; }
+        .auth-card { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+        .auth-card h2 { color: #EEF1FF; font: 700 1.4rem var(--font-display); margin: 0; }
+        .auth-sub { color: #9FA6D9; font-size: 0.85rem; margin: 0 0 6px; line-height: 1.4; }
+        .auth-input { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px 14px; color: #EEF1FF; font-size: 0.95rem; }
+        .auth-input::placeholder { color: #7A81B8; }
+        .auth-input:focus { outline: none; border-color: #8C7BFF; }
+        .auth-btn { background: #6C5CE7; color: #fff; border: 0; border-radius: 12px; padding: 12px; font: 700 0.95rem var(--font-body); cursor: pointer; margin-top: 4px; }
+        .auth-btn:active { transform: translateY(1px); }
+        .auth-error { color: #FCA5A5; font-size: 0.82rem; }
+        .auth-error[hidden] { display: none; }
+
         .bottom-nav { display: none; }
 
         /* ================= CELULAR ================= */
@@ -523,6 +537,17 @@
     </div>
     <nav class="bottom-nav" id="bottomNav" aria-label="Navegação"></nav>
 
+    <div class="auth-gate" id="authGate" hidden>
+        <form class="auth-card" id="authForm">
+            <h2>Entrar na Órbita</h2>
+            <p class="auth-sub">Seus dados são privados — entre com sua conta pra sincronizar.</p>
+            <input type="email" id="authEmail" class="auth-input" placeholder="E-mail" required autocomplete="username">
+            <input type="password" id="authPassword" class="auth-input" placeholder="Senha" required autocomplete="current-password">
+            <button type="submit" class="auth-btn">Entrar</button>
+            <div class="auth-error" id="authError" hidden></div>
+        </form>
+    </div>
+
     <div class="btn-save-float" id="btnSave" aria-hidden="true">Salvo</div>
     <div class="toast-area" id="toastArea" aria-live="polite"></div>
     <div class="overlay" id="overlay" hidden></div>
@@ -629,8 +654,9 @@
         // ==========================================
         // SINCRONIZAÇÃO NA NUVEM (Firebase Realtime Database)
         // Deixa os dados iguais em qualquer aparelho, em vez de presos no
-        // localStorage de cada navegador. Login anônimo só pra passar pela
-        // regra de segurança do banco; não pede senha nem tela de login.
+        // localStorage de cada navegador. Exige login de verdade (e-mail/senha)
+        // antes de ler ou escrever na nuvem — as regras do banco só liberam o
+        // UID específico da conta dona dos dados (ver auth-gate / #authForm).
         // O progresso do jogo (ofensiva, missões, escudos) fica num nó separado,
         // "dashboard2026_jogo", pra não misturar com as abas.
         // ==========================================
@@ -654,6 +680,35 @@
             document.querySelectorAll('.sync-status-text').forEach(el => { el.textContent = text; });
         }
 
+        // Login real (e-mail/senha) no lugar do login anônimo: só a conta dona
+        // dos dados (UID fixo nas regras do Realtime Database) consegue ler/escrever.
+        let authFormReady = false;
+        function showAuthGate() {
+            const gate = document.getElementById('authGate');
+            if (gate) gate.hidden = false;
+        }
+        function hideAuthGate() {
+            const gate = document.getElementById('authGate');
+            if (gate) gate.hidden = true;
+        }
+        function initAuthForm() {
+            if (authFormReady) return;
+            authFormReady = true;
+            const form = document.getElementById('authForm');
+            if (!form) return;
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('authEmail').value.trim();
+                const password = document.getElementById('authPassword').value;
+                const errEl = document.getElementById('authError');
+                errEl.hidden = true;
+                firebase.auth().signInWithEmailAndPassword(email, password).catch(() => {
+                    errEl.textContent = 'E-mail ou senha incorretos.';
+                    errEl.hidden = false;
+                });
+            });
+        }
+
         function initCloudSync() {
             if (typeof firebase === "undefined") {
                 setSyncStatusText('Salvo só neste aparelho (sem conexão com a nuvem).');
@@ -668,7 +723,12 @@
                 gameRef = firebase.database().ref("dashboard2026_jogo");
 
                 firebase.auth().onAuthStateChanged((user) => {
-                    if (!user) return;
+                    if (!user) {
+                        setSyncStatusText('Faça login pra sincronizar.');
+                        showAuthGate();
+                        return;
+                    }
+                    hideAuthGate();
                     cloudReady = true;
                     setSyncStatusText('Sincronizado entre seus aparelhos.');
 
@@ -705,10 +765,7 @@
                     });
                 });
 
-                firebase.auth().signInAnonymously().catch((err) => {
-                    console.warn('Não foi possível conectar à sincronização na nuvem; seguindo só com dados locais.', err);
-                    setSyncStatusText('Falha ao autenticar na nuvem (veja o console).');
-                });
+                initAuthForm();
             } catch (err) {
                 console.warn('Sincronização na nuvem indisponível; seguindo só com dados locais.', err);
                 setSyncStatusText('Sincronização na nuvem indisponível.');
