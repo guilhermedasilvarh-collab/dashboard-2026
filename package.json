@@ -1,0 +1,14 @@
+{
+  "name": "orbita-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST da Órbita (consumida pelo agente Muse)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "chaves": "node scripts/chaves.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}
