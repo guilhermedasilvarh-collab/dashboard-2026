@@ -723,7 +723,10 @@
                 gameRef = firebase.database().ref("dashboard2026_jogo");
 
                 firebase.auth().onAuthStateChanged((user) => {
-                    if (!user) {
+                    if (!user || user.isAnonymous) {
+                        // Sessão anônima antiga (de antes da correção de segurança) não vale mais:
+                        // desloga e mostra a tela de login de verdade.
+                        if (user && user.isAnonymous) firebase.auth().signOut();
                         setSyncStatusText('Faça login pra sincronizar.');
                         showAuthGate();
                         return;
