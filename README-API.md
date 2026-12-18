@@ -86,6 +86,7 @@ Base: `/api/v1`. Datas em `YYYY-MM-DD`; timestamps ISO 8601 com fuso fixo Americ
 | GET | `/resumo` | read | visão geral: jogador, missões de hoje, itens em jogo, próximos prazos |
 | POST | `/itens` | write | cria um item num mundo |
 | PATCH | `/itens/{id}` | write | altera `status`, `nota`, `ordem` e/ou `chefao` |
+| DELETE | `/itens/{id}` | write | exclui um item (não mexe em XP retroativamente) |
 | POST | `/itens/{id}/avancar-fase` | write | avança 1 fase (aplica XP/missões/ofensiva/troféus) |
 
 ### Mundos e status
@@ -126,7 +127,8 @@ abriu, se o desafio da semana foi batido, troféus desbloqueados e a ofensiva at
 ```
 `401 nao_autenticado`, `403 escopo_insuficiente`, `404 nao_encontrado`, `422 <código específico>`
 (ex.: `campo_nao_permitido`, `parametro_invalido`, `fase_maxima`, `item_e_chefao`,
-`idempotency_key_reutilizada`), `409 conflito_concorrencia` (ver abaixo), `500 erro_interno`.
+`idempotency_key_reutilizada`), `500 erro_interno`, `503 dados_indisponiveis` (os dados do
+usuário ainda não existem no banco — veja a seção seguinte).
 
 ### Escrita idempotente
 
@@ -137,21 +139,24 @@ que tentar de novo sem risco de duplicar.
 
 ## Limitações de concorrência (leia antes de automatizar demais)
 
-O app e esta API escrevem no **mesmo** Realtime Database. Isso dá dois riscos, por design:
+O app e esta API escrevem no **mesmo** Realtime Database. Toda escrita da API lê os dois nós
+(`dashboard2026` e `dashboard2026_jogo`), aplica a mudança em memória e regrava os dois
+inteiros — **sem** uma transação de verdade do Realtime Database no meio (o método
+`transaction()` do Admin SDK depende de uma conexão "aquecida" que uma função serverless não
+tem a cada chamada; ele chegou a devolver `null` como se não houvesse dados, mesmo com os
+dados lá, e foi por isso que trocamos por ler-mutar-regravar, mais simples e confiável). Isso
+dá dois riscos, por design:
 
 1. **Entre o app aberto no navegador e a API**: se o app estiver aberto numa aba com dados
    antigos quando a API grava algo, o próximo autosave do app pode sobrescrever o que a API
    gravou. Isso já existia antes da API (é como duas abas do próprio app se comportam) — só
    fica mais provável de acontecer agora que também o Muse escreve. Recarregue o app antes
    de editar manualmente algo que o Muse também mexeu.
-2. **Entre duas chamadas de escrita quase simultâneas da própria API**: o nó dos itens
-   (`dashboard2026`) usa uma transação de verdade do Realtime Database — se duas escritas
-   colidirem, uma delas tenta de novo automaticamente com o dado mais recente, ou devolve
-   `409 conflito_concorrencia` pro chamador tentar de novo. Já o nó do progresso do jogo
-   (`dashboard2026_jogo` — XP, ofensiva, missões, troféus) é lido antes e regravado por
-   inteiro logo depois, **sem** essa proteção. Na prática, pra um único usuário chamando a
-   API aos poucos (como o Muse faz), isso não costuma ser problema; só evite disparar várias
-   escritas em paralelo ao mesmo tempo.
+2. **Entre duas chamadas de escrita quase simultâneas da própria API**: se duas chegarem ao
+   mesmo tempo, a que terminar de gravar por último "vence" — não há tentativa automática nem
+   erro de conflito. Na prática, para um único usuário chamando a API aos poucos (como o Muse
+   faz), isso não costuma ser problema; só evite disparar várias escritas em paralelo ao mesmo
+   tempo.
 
 ## Testes
 

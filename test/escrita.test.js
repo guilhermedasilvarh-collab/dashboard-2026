@@ -120,6 +120,39 @@ test('escrita', async (t) => {
     assert.equal(r.json.erro.codigo, 'idempotency_key_reutilizada');
   });
 
+  await t.test('DELETE /itens/{id} exclui e devolve o item excluído', async () => {
+    const antes = await s.req('GET', '/api/v1/itens?mundo=livros', { chave });
+    const totalAntes = antes.json.meta.total;
+    const r = await s.req('DELETE', '/api/v1/itens/livros_1', { chave });
+    assert.equal(r.status, 200);
+    assert.equal(r.json.dados.id, 'livros_1');
+    assert.equal(r.json.excluido, true);
+    const depois = await s.req('GET', '/api/v1/itens?mundo=livros', { chave });
+    assert.equal(depois.json.meta.total, totalAntes - 1);
+    assert.ok(!depois.json.dados.some((it) => it.id === 'livros_1'));
+  });
+
+  await t.test('DELETE /itens/{id} 404 em item inexistente ou já excluído (sem Idempotency-Key)', async () => {
+    assert.equal((await s.req('DELETE', '/api/v1/itens/nao-existe', { chave })).status, 404);
+    await s.req('DELETE', '/api/v1/itens/livros_2', { chave });
+    assert.equal((await s.req('DELETE', '/api/v1/itens/livros_2', { chave })).status, 404);
+  });
+
+  await t.test('DELETE /itens/{id} com chave read é 403', async () => {
+    const r = await s.req('DELETE', '/api/v1/itens/livros_3', { chave: s.leitura.chave });
+    assert.equal(r.status, 403);
+  });
+
+  await t.test('DELETE /itens/{id} com Idempotency-Key: repetir devolve a mesma resposta', async () => {
+    const h = { 'Idempotency-Key': 'del-livros-3' };
+    const a = await s.req('DELETE', '/api/v1/itens/livros_3', { chave, headers: h });
+    const b = await s.req('DELETE', '/api/v1/itens/livros_3', { chave, headers: h });
+    assert.equal(a.status, 200);
+    assert.equal(b.status, 200);
+    assert.equal(b.headers.get('idempotent-replay'), 'true');
+    assert.deepEqual(a.json, b.json);
+  });
+
   await t.test('toda escrita gera um registro de auditoria', async () => {
     await s.req('PATCH', '/api/v1/itens/series_0', { chave, corpo: { nota: 7 } });
     const ultimos = await s.store.listKeys(); // sanity: store ainda íntegro

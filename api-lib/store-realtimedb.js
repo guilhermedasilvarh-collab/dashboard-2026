@@ -29,40 +29,24 @@ function criarStore({ db, uid }) {
   }
 
   // fn(doc) recebe um clone de { appData, gameState } (mutável) e devolve { result }.
-  // Só o nó "dashboard2026" entra numa transação de verdade do Realtime Database (protegida
-  // contra o app gravar ao mesmo tempo, com nova tentativa automática se isso acontecer);
-  // "dashboard2026_jogo" é lido antes e regravado inteiro logo depois, sem a mesma proteção —
-  // ver README-API.md > "Limitações de concorrência" para o porquê.
+  //
+  // Lê os dois nós, roda fn, e regrava os dois inteiros — sem usar Reference.transaction()
+  // do Realtime Database. Isso é de propósito: o transaction() do Admin SDK se apoia num
+  // cache local que a conexão da biblioteca mantém "aquecido"; numa função serverless (cada
+  // chamada pode cair num processo novo, sem essa conexão já estabelecida), esse cache começa
+  // vazio e o transaction() recebe `null` como valor atual mesmo quando o dado existe de
+  // verdade no banco — foi exatamente esse sintoma que apareceu (leitura via once('value')
+  // funcionando, escrita via transaction() vendo null e devolvendo 503). Ler-mutar-regravar
+  // não tem essa proteção contra duas escritas simultâneas colidirem, mas funciona de forma
+  // confiável em qualquer ambiente — ver README-API.md > "Limitações de concorrência".
   async function transactUserDoc(fn) {
-    const gameSnap = await gameRef().once('value');
-    const gameAtual = gameSnap.val() || defaultGame();
-    let erro = null;
-    let resultado;
-    let gameFinal = null;
-    const r = await dataRef().transaction(
-      (appDataAtual) => {
-        if (appDataAtual == null) {
-          erro = new ApiErro(503, 'dados_indisponiveis', 'Os dados do usuário ainda não foram encontrados na nuvem.');
-          return undefined; // aborta
-        }
-        try {
-          const doc = { appData: clone(appDataAtual), gameState: clone(gameAtual) };
-          const out = fn(doc);
-          resultado = out.result;
-          gameFinal = doc.gameState;
-          return doc.appData;
-        } catch (e) {
-          erro = e;
-          return undefined; // aborta a transação; o Realtime Database não tenta de novo
-        }
-      },
-      undefined,
-      false,
-    );
-    if (erro) throw erro;
-    if (!r.committed) throw new ApiErro(409, 'conflito_concorrencia', 'Não foi possível salvar: os dados mudaram ao mesmo tempo. Tente de novo.');
-    if (gameFinal) await gameRef().set(gameFinal);
-    return resultado;
+    const [dSnap, gSnap] = await Promise.all([dataRef().once('value'), gameRef().once('value')]);
+    const appDataAtual = dSnap.val();
+    if (appDataAtual == null) throw new ApiErro(503, 'dados_indisponiveis', 'Os dados do usuário ainda não foram encontrados na nuvem.');
+    const doc = { appData: clone(appDataAtual), gameState: clone(gSnap.val() || defaultGame()) };
+    const out = fn(doc); // pode lançar (ApiErro 404/422); nesse caso nada é gravado
+    await Promise.all([dataRef().set(doc.appData), gameRef().set(doc.gameState)]);
+    return out.result;
   }
 
   // Chaves de API: guardadas por um id aleatório; um índice secundário por hash permite

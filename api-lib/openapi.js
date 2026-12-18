@@ -57,6 +57,14 @@ module.exports = function openapi(versao) {
           requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/AlterarItem' } } } },
           responses: { 200: resp('#/components/schemas/Item'), 404: erro('Item não encontrado.'), ...errosEscrita },
         },
+        delete: {
+          tags: ['Escrita'], summary: 'Exclui um item', parameters: [idParam, idem],
+          description: 'Idempotente via `Idempotency-Key`: repetir a mesma chave devolve a mesma resposta (`Idempotent-Replay: true`) sem tentar excluir de novo. Sem essa chave, excluir um item já excluído devolve 404. Não afeta XP retroativamente (o XP é calculado a partir dos itens existentes, então ele só deixa de contar a partir daqui).',
+          responses: {
+            200: { description: 'Excluído', content: { 'application/json': { schema: { type: 'object', properties: { dados: { $ref: '#/components/schemas/Item' }, excluido: { type: 'boolean', example: true } } } } } },
+            404: erro('Item não encontrado.'), ...errosEscrita,
+          },
+        },
       },
       '/itens/{id}/avancar-fase': {
         post: {
