@@ -264,6 +264,23 @@ function criarApp({ store, pepper, now = () => new Date(), openapi, docsHtml }) 
     });
   }
 
+  async function hExcluirItem(ctx) {
+    const c = await lerCorpo(ctx.req);
+    if (c && typeof c === 'object' && !Array.isArray(c) && Object.keys(c).length) throw invalido('campo_nao_permitido', 'Esta operação não aceita campos no corpo.');
+    return comIdempotencia(ctx, {}, async () => {
+      const id = ctx.params.id;
+      const out = await store.transactUserDoc((doc) => {
+        const k = localizarItemMundo(doc.appData, id);
+        if (!k) throw naoEncontrado('Item não encontrado.');
+        const antes = M.itemParaApi(doc.appData, k, M.findRow(doc.appData, k, id));
+        M.excluirItem(doc.appData, k, id);
+        return { result: { antes } };
+      });
+      await auditar(ctx, 'excluir_item', id, resumoItem(out.antes), null, 200);
+      return { status: 200, body: { dados: out.antes, excluido: true } };
+    });
+  }
+
   // ---------- rotas ----------
   const ROTAS = [
     { metodo: 'GET', caminho: '/health', publica: true, h: hHealth },
@@ -276,6 +293,7 @@ function criarApp({ store, pepper, now = () => new Date(), openapi, docsHtml }) 
     { metodo: 'GET', caminho: '/resumo', escopo: 'read', h: hResumo },
     { metodo: 'POST', caminho: '/itens', escopo: 'write', h: hCriarItem },
     { metodo: 'PATCH', caminho: '/itens/:id', escopo: 'write', h: hAlterarItem },
+    { metodo: 'DELETE', caminho: '/itens/:id', escopo: 'write', h: hExcluirItem },
     { metodo: 'POST', caminho: '/itens/:id/avancar-fase', escopo: 'write', h: hAvancarFase },
   ];
   function casar(caminho) {

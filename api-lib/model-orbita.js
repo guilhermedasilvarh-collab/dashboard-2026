@@ -421,6 +421,16 @@ function definirChefao(appData, gameState, key, id, etapasTotal, etapasConcluida
   touch(row, now);
   return { ganhos: aplicarEfeitos(appData, gameState, hojeStr, before, zerou, now) };
 }
+// Remove um item do mundo. Não mexe em XP/missões/troféus (o XP é calculado a partir dos
+// dados atuais, então ele só deixa de contar porque a linha some — igual ao botão excluir
+// do app, que também não chama o commit()).
+function excluirItem(appData, key, id) {
+  const tab = appData[key];
+  if (!tab) return false;
+  const antes = (tab.rows || []).length;
+  tab.rows = (tab.rows || []).filter((r) => !(r && String(r.id) === String(id)));
+  return tab.rows.length < antes;
+}
 function moverOrdem(appData, key, id, novoIndiceRaw) {
   const tab = appData[key];
   const rows = (tab && tab.rows) || [];
@@ -567,6 +577,6 @@ module.exports = {
   orderedTabKeys, cols, normStatus, statusPublico, statusInterno, findRow, isDone, isBoss, bossDone,
   rowPhase, rowNota, rowXP, worldXP, totalXP, levelInfo, snapshot,
   streak, applyShields, todaysMissions, weekly, stats, trophyList, trophyState, currentTitle,
-  avancarFase, changePhase, setStatusRow, setNotaRow, definirChefao, moverOrdem, criarItem, gerarIdItem,
+  avancarFase, changePhase, setStatusRow, setNotaRow, definirChefao, moverOrdem, criarItem, excluirItem, gerarIdItem,
   itemParaApi, jogadorApi, mundoApi, trofeuApi, resumoApi,
 };

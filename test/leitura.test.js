@@ -26,7 +26,7 @@ test('leitura', async (t) => {
   await t.test('GET /itens sem filtro traz de todos os mundos', async () => {
     const r = await s.req('GET', '/api/v1/itens', { chave });
     assert.equal(r.status, 200);
-    assert.equal(r.json.meta.total, 6); // 2 metas + 2 series + 1 animes + 0 filmes + 1 jogos + 0 livros
+    assert.equal(r.json.meta.total, 9); // 2 metas + 2 series + 1 animes + 0 filmes + 1 jogos + 3 livros
   });
 
   await t.test('GET /itens?mundo=series filtra por mundo', async () => {

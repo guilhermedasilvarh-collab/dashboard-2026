@@ -86,6 +86,7 @@ Base: `/api/v1`. Datas em `YYYY-MM-DD`; timestamps ISO 8601 com fuso fixo Americ
 | GET | `/resumo` | read | visão geral: jogador, missões de hoje, itens em jogo, próximos prazos |
 | POST | `/itens` | write | cria um item num mundo |
 | PATCH | `/itens/{id}` | write | altera `status`, `nota`, `ordem` e/ou `chefao` |
+| DELETE | `/itens/{id}` | write | exclui um item (não mexe em XP retroativamente) |
 | POST | `/itens/{id}/avancar-fase` | write | avança 1 fase (aplica XP/missões/ofensiva/troféus) |
 
 ### Mundos e status

@@ -57,7 +57,7 @@ test('autenticação e escopos', async (t) => {
   await t.test('404 e 405 em JSON', async () => {
     const a = await s.req('GET', '/api/v1/nada', { chave: s.leitura.chave });
     assert.equal(a.status, 404); assert.equal(a.json.erro.codigo, 'nao_encontrado');
-    const b = await s.req('DELETE', '/api/v1/itens/series_0', { chave: s.escrita.chave });
+    const b = await s.req('DELETE', '/api/v1/jogador', { chave: s.escrita.chave });
     assert.equal(b.status, 405);
   });
   await t.test('docs e openapi públicos', async () => {

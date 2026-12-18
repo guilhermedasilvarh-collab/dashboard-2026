@@ -21,7 +21,11 @@ function docBase() {
       title: '🎮 Jogos', columns: ['Item', 'Tipo', 'Console ', 'Progresso', 'STATUS ', 'NOTA'],
       rows: [{ id: 'jogos_0', Item: 'Platina geral', Progresso: '50', 'STATUS ': 'ABERTO', NOTA: '', chefao: { etapas: [{ nome: 'Etapa 1', feito: true }, { nome: 'Etapa 2', feito: false }, { nome: 'Etapa 3', feito: false }, { nome: 'Etapa 4', feito: false }] } }],
     },
-    livros: { title: '📚 Livros', columns: ['Item', 'Tipo', 'Progresso', 'STATUS ', 'NOTA'], rows: [] },
+    livros: { title: '📚 Livros', columns: ['Item', 'Tipo', 'Progresso', 'STATUS ', 'NOTA'], rows: [
+      { id: 'livros_1', Item: 'Akira Vol 5', Tipo: 'Mangá', Progresso: '75', 'STATUS ': 'ABERTO', NOTA: '' },
+      { id: 'livros_2', Item: 'Boa Noite Punpun', Tipo: 'Mangá', Progresso: '0', 'STATUS ': '', NOTA: '' },
+      { id: 'livros_3', Item: 'Trilogia dos Espinhos', Tipo: 'Drama', Progresso: '0', 'STATUS ': '', NOTA: '' },
+    ] },
   };
   const gameState = { v: 1, nome: 'Guilherme', titulo: '', bonusXP: 0, escudos: 1, recorde: 3, log: {
     '2026-12-17': { f: 2, ft: { series: 2 } },
