@@ -7,13 +7,15 @@
 
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#14152B">
+    <meta name="theme-color" content="#0B1030">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Órbita">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
@@ -420,6 +422,100 @@
     </style>
 </head>
 <body>
+<!-- ===== SPLASH DA ÓRBITA =====
+     Colar logo depois de <body>. Não precisa mexer em mais nada.
+     Toca ~2,6 s ao abrir, some sozinho, toque na tela pula. -->
+<div id="ox-splash" aria-hidden="true">
+  <i class="ox-star" style="left:16%;top:22%;animation-delay:.1s"></i>
+  <i class="ox-star" style="left:80%;top:18%;animation-delay:.4s;width:3px;height:3px"></i>
+  <i class="ox-star" style="left:86%;top:74%;animation-delay:.25s"></i>
+  <i class="ox-star" style="left:14%;top:72%;animation-delay:.55s;width:3px;height:3px"></i>
+  <i class="ox-star" style="left:62%;top:10%;animation-delay:.7s;width:3px;height:3px"></i>
+  <i class="ox-star" style="left:36%;top:88%;animation-delay:.35s;width:3px;height:3px"></i>
+  <div class="ox-stage">
+    <svg class="ox-art" viewBox="40 200 944 624" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="ox-planet" cx="35%" cy="30%" r="80%">
+          <stop offset="0" stop-color="#FFE29A"/><stop offset=".5" stop-color="#FFB454"/><stop offset="1" stop-color="#F0713A"/>
+        </radialGradient>
+        <radialGradient id="ox-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#FF9A4D" stop-opacity=".34"/><stop offset="1" stop-color="#FF9A4D" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="ox-ringB" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#6F7DFF"/><stop offset=".5" stop-color="#4C5AC4" stop-opacity=".8"/><stop offset="1" stop-color="#8FD6FF"/>
+        </linearGradient>
+        <linearGradient id="ox-ringF" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#6F7DFF"/><stop offset="1" stop-color="#8FD6FF"/>
+        </linearGradient>
+      </defs>
+      <circle class="ox-halo" cx="512" cy="512" r="420" fill="url(#ox-halo)"/>
+      <g transform="translate(512 512) scale(1.12) rotate(-24)">
+        <g id="ox-back">
+          <path class="ox-draw" pathLength="1" d="M-345 0 A345 122 0 0 1 345 0" fill="none" stroke="url(#ox-ringB)" stroke-width="34" stroke-linecap="round"/>
+        </g>
+        <g transform="rotate(24)"><circle class="ox-planet" r="165" fill="url(#ox-planet)"/></g>
+        <g id="ox-front">
+          <path class="ox-draw ox-d2" pathLength="1" d="M-345 0 A345 122 0 0 0 345 0" fill="none" stroke="url(#ox-ringF)" stroke-width="34" stroke-linecap="round"/>
+        </g>
+        <g id="ox-sat" opacity="0">
+          <circle r="42" fill="#0B0F2B"/><circle r="32" fill="#F4F7FF"/>
+        </g>
+      </g>
+    </svg>
+    <div class="ox-name">ÓRBITA</div>
+  </div>
+</div>
+<style>
+#ox-splash{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#1B2152 0%,#101536 55%,#080B20 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:1;transition:opacity .4s ease;-webkit-tap-highlight-color:transparent}
+#ox-splash.ox-out{opacity:0;pointer-events:none}
+#ox-splash .ox-stage{display:flex;flex-direction:column;align-items:center;gap:6px}
+#ox-splash .ox-art{width:min(86vw,420px);height:auto;overflow:visible}
+#ox-splash .ox-star{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;opacity:0;animation:ox-tw 2.4s ease-in-out infinite}
+@keyframes ox-tw{0%{opacity:0}30%{opacity:.8}60%{opacity:.35}100%{opacity:.7}}
+#ox-splash .ox-halo{opacity:0;animation:ox-fade 1s ease-out .2s forwards}
+#ox-splash .ox-planet{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:ox-pop .8s cubic-bezier(.2,1.3,.4,1) .15s forwards}
+@keyframes ox-pop{to{transform:scale(1)}}
+@keyframes ox-fade{to{opacity:1}}
+#ox-splash .ox-draw{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:ox-ring 1.1s cubic-bezier(.4,0,.2,1) .5s forwards}
+#ox-splash .ox-d2{animation-delay:.5s}
+@keyframes ox-ring{0%{opacity:1;stroke-dashoffset:1}100%{opacity:1;stroke-dashoffset:0}}
+#ox-splash .ox-name{font:700 34px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#EEF1FF;letter-spacing:16px;margin-right:-16px;opacity:0;transform:translateY(10px);animation:ox-name .8s cubic-bezier(.2,.9,.3,1) 1.15s forwards}
+@keyframes ox-name{to{opacity:1;transform:none;letter-spacing:9px;margin-right:-9px}}
+@media (prefers-reduced-motion:reduce){
+ #ox-splash .ox-planet{animation-duration:.01s;animation-delay:0s}
+ #ox-splash .ox-draw,#ox-splash .ox-halo,#ox-splash .ox-name{animation-duration:.01s;animation-delay:0s}
+ #ox-splash .ox-star{animation:none;opacity:.6}
+}
+</style>
+<script>
+(function(){
+  var el=document.getElementById('ox-splash');if(!el)return;
+  var done=false;
+  function fim(){if(done)return;done=true;el.classList.add('ox-out');setTimeout(function(){el.remove()},450)}
+  try{if(sessionStorage.getItem('orbita-splash')){el.remove();return}sessionStorage.setItem('orbita-splash','1')}catch(e){}
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.addEventListener('click',fim);
+  var sat=document.getElementById('ox-sat'),back=document.getElementById('ox-back'),front=document.getElementById('ox-front');
+  var RX=345,RY=122,A0=-300,A1=60,T0=550,DUR=1700,t0=null,noFundo=null;
+  function pos(a){var r=a*Math.PI/180;sat.setAttribute('transform','translate('+(RX*Math.cos(r))+' '+(RY*Math.sin(r))+')')}
+  function ease(x){return 1-Math.pow(1-x,3)}
+  function passo(ts){
+    if(done)return;
+    if(t0===null)t0=ts;
+    var t=ts-t0-T0;
+    if(t<0){requestAnimationFrame(passo);return}
+    var p=Math.min(1,t/DUR),a=A0+(A1-A0)*ease(p);
+    sat.setAttribute('opacity',Math.min(1,t/150));
+    var atras=Math.sin(a*Math.PI/180)<0;
+    if(atras!==noFundo){noFundo=atras;(atras?back:front).appendChild(sat)}
+    pos(a);
+    if(p<1)requestAnimationFrame(passo);
+  }
+  if(reduz){pos(A1);sat.setAttribute('opacity',1);front.appendChild(sat);setTimeout(fim,800)}
+  else{pos(A0);requestAnimationFrame(passo);setTimeout(fim,2650)}
+  window.__orbitaSplashReplay=function(){try{sessionStorage.removeItem('orbita-splash')}catch(e){}location.reload()};
+})();
+</script>
 
     <div class="app">
         <aside class="sidebar" id="sidebar" aria-label="Menu"></aside>

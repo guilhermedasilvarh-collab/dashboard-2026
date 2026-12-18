@@ -12,14 +12,74 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Forja">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 
 <link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- ===== SPLASH DA FORJA =====
+     Colar logo depois de <body>. Não precisa mexer em mais nada.
+     Toca ~2 s ao abrir, some sozinho, toque na tela pula. -->
+<div id="fx-splash" aria-hidden="true">
+  <div class="fx-stage">
+    <svg class="fx-art" viewBox="180 150 700 740" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="fx-lime" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#D6FA55"/><stop offset="1" stop-color="#C6F135"/>
+        </linearGradient>
+      </defs>
+      <g transform="translate(512 512) scale(1.15) skewX(-12) translate(-525 -515)" stroke-linejoin="round">
+        <path class="fx-shadow" d="M330 250 H720 V370 H460 V480 H640 V590 H460 V780 H330 Z" transform="translate(0 26)" fill="#7FA012" stroke="#7FA012" stroke-width="26"/>
+        <g class="fx-face">
+          <path d="M330 250 H720 V370 H460 V480 H640 V590 H460 V780 H330 Z" fill="url(#fx-lime)" stroke="#C6F135" stroke-width="26"/>
+        </g>
+      </g>
+    </svg>
+    <div class="fx-ring"></div>
+    <div class="fx-name">FORJA</div>
+    <div class="fx-xp"><i></i></div>
+  </div>
+</div>
+<style>
+#fx-splash{position:fixed;inset:0;z-index:99999;background:radial-gradient(120% 90% at 30% 20%,#1E232C 0%,#12151B 55%,#0A0C10 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:1;transition:opacity .35s ease;-webkit-tap-highlight-color:transparent}
+#fx-splash.fx-out{opacity:0;pointer-events:none}
+#fx-splash .fx-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+#fx-splash .fx-art{width:min(58vw,260px);height:auto;overflow:visible;filter:drop-shadow(0 0 40px rgba(198,241,53,.22))}
+#fx-splash .fx-face{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:fx-slam .5s cubic-bezier(.2,1.25,.35,1) .15s forwards}
+#fx-splash .fx-shadow{opacity:0;animation:fx-show .01s linear .15s forwards}
+@keyframes fx-slam{0%{opacity:0;transform:translateY(-70px) scale(1.5,1.5)}55%{opacity:1;transform:translateY(5px) scale(1.02,.97)}100%{opacity:1;transform:translateY(0) scale(1,1)}}
+@keyframes fx-show{to{opacity:1}}
+#fx-splash .fx-ring{position:absolute;left:50%;top:calc(min(58vw,260px)*.5);width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:5px solid #C6F135;opacity:0;animation:fx-wave .7s ease-out .55s forwards}
+@keyframes fx-wave{0%{opacity:.7;transform:scale(.6)}100%{opacity:0;transform:scale(9)}}
+#fx-splash .fx-name{font:italic 800 44px/1 'Barlow Condensed','Arial Narrow',Impact,sans-serif;color:#F3F4F6;letter-spacing:14px;margin-right:-14px;opacity:0;transform:translateY(14px);animation:fx-name .5s cubic-bezier(.2,.9,.3,1) .7s forwards}
+@keyframes fx-name{to{opacity:1;transform:none;letter-spacing:5px;margin-right:-5px}}
+#fx-splash .fx-xp{width:min(46vw,200px);height:8px;border-radius:99px;background:#262A34;overflow:hidden;opacity:0;animation:fx-show .2s linear .9s forwards}
+#fx-splash .fx-xp i{display:block;height:100%;width:100%;border-radius:99px;background:#C6F135;transform-origin:left;transform:scaleX(0);animation:fx-fill .8s cubic-bezier(.5,0,.2,1) .95s forwards}
+@keyframes fx-fill{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){
+ #fx-splash .fx-face,#fx-splash .fx-shadow,#fx-splash .fx-name,#fx-splash .fx-xp{animation-duration:.01s;animation-delay:0s}
+ #fx-splash .fx-xp i{animation:none;transform:none}
+ #fx-splash .fx-ring{display:none}
+}
+</style>
+<script>
+(function(){
+  var el=document.getElementById('fx-splash');if(!el)return;
+  var done=false;
+  function fim(){if(done)return;done=true;el.classList.add('fx-out');setTimeout(function(){el.remove()},400)}
+  try{if(sessionStorage.getItem('forja-splash')){el.remove();return}sessionStorage.setItem('forja-splash','1')}catch(e){}
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduz)setTimeout(function(){try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(15)}catch(e){}},400);
+  el.addEventListener('click',fim);
+  setTimeout(fim,reduz?700:2050);
+  window.__forjaSplashReplay=function(){try{sessionStorage.removeItem('forja-splash')}catch(e){}location.reload()};
+})();
+</script>
 <div id="app" aria-live="polite"></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
