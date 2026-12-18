@@ -581,6 +581,7 @@ function vAjustes() {
       <button class="btn ghost" data-act="novatemp">COMEÇAR NOVA TEMPORADA HOJE</button>
       <button class="btn red" data-act="zerar">APAGAR TUDO E RECOMEÇAR</button></section>
     <a href="#/regras" class="btn ghost">COMO A FORJA FUNCIONA</a>
+    <a href="../" class="btn ghost">ABRIR ÓRBITA</a>
   </div>`;
 }
 function vInicio() {

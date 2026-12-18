@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Dashboard 2026</title>
+    <title>Órbita</title>
 
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
@@ -11,7 +11,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Dashboard 2026">
+    <meta name="apple-mobile-web-app-title" content="Órbita">
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="icon" type="image/png" href="icon-192.png">
 
@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
-        /* ===== Base: mesma identidade do Dashboard 2026, com volume de jogo ("Arcade suave") ===== */
+        /* ===== Base: mesma identidade da Órbita, com volume de jogo ("Arcade suave") ===== */
         :root {
             --bg-body: #F1F2FA;
             --bg-sidebar: #14152B;
@@ -93,7 +93,7 @@
         .nav-btn .nb-lv { margin-left: auto; font: 800 0.72rem var(--font-display); color: #8F92C4; }
         .side-foot { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
         .side-foot .sync-status-text { font-size: 0.72rem; text-align: center; color: var(--text-sidebar); }
-        .btn-ghost-dark { border: 0; width: 100%; background: rgba(255,255,255,0.06); color: #fff; border-radius: var(--r-sm); padding: 9px 12px; font: 700 0.82rem var(--font-body); cursor: pointer; }
+        .btn-ghost-dark { border: 0; width: 100%; background: rgba(255,255,255,0.06); color: #fff; border-radius: var(--r-sm); padding: 9px 12px; font: 700 0.82rem var(--font-body); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-ghost-dark:hover { background: rgba(255,255,255,0.12); }
 
         /* ===== Área principal ===== */
@@ -981,7 +981,7 @@
                 worlds += `<button class="nav-btn${on ? ' active' : ''}" style="${worldVars(k)}" onclick="go('mundo','${k}')"${on ? ' aria-current="page"' : ''}><span class="nb-icon">${worldIcon(k, 18)}</span>${escapeHtml(world(k).name)}<span class="nb-lv">Nv ${wl}</span></button>`;
             });
             document.getElementById('sidebar').innerHTML = `
-                <div class="brand"><span class="logo">${icon('rocket', 20)}</span><span>Dashboard 2026<small>Seu painel pessoal</small></span></div>
+                <div class="brand"><span class="logo">${icon('rocket', 20)}</span><span>Órbita<small>Seu painel pessoal</small></span></div>
                 <button class="side-hud" onclick="go('perfil')" aria-label="Abrir seu perfil">
                     <span class="sh-top"><span class="sh-lv">${L.lv}</span><span><span class="sh-name">${escapeHtml(gameState.nome || 'Jogador')}</span><br><span class="sh-sub">${escapeHtml(currentTitle())} · ${icon('flame', 12)} ${st} ${st === 1 ? 'dia' : 'dias'}</span></span></span>
                     <span class="xp-bar" style="height:10px"><div style="width:${L.pct}%"></div></span>
@@ -996,6 +996,7 @@
                     ${worlds}
                 </nav>
                 <div class="side-foot">
+                    <a class="btn-ghost-dark" href="forja/">${icon('flame', 16)} Abrir Forja</a>
                     <button class="btn-ghost-dark" onclick="exportData()"><i class="bi bi-download"></i> Fazer backup</button>
                     <div class="sync-status-text">${escapeHtml(syncStatus)}</div>
                 </div>`;
@@ -1420,6 +1421,7 @@
                     <span class="sync-status-text muted" style="flex:1;font-size:.84rem;font-weight:600">${escapeHtml(syncStatus)}</span>
                     <button class="btn-3d btn-light3 btn-xs" onclick="exportData()"><i class="bi bi-download"></i> Fazer backup</button>
                 </section>
+                <a class="btn-3d btn-light3 btn-xs" href="forja/" style="display:inline-flex;align-items:center;gap:6px;width:fit-content">${icon('flame', 16)} Abrir Forja</a>
             </div>`;
         }
         function setTitle(t) { gameState.titulo = t; saveGame(); renderAll(); }
@@ -2039,7 +2041,7 @@
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ dados: appData, jogo: gameState }));
             const a = document.createElement('a');
             a.href = dataStr;
-            a.download = "backup_dashboard_2026.json";
+            a.download = "backup_orbita.json";
             document.body.appendChild(a);
             a.click();
             a.remove();
