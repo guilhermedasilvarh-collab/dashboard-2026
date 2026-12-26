@@ -4,6 +4,7 @@ const M = require('./model-orbita');
 const { hashChave } = require('./chaves');
 const { ApiErro, naoAutenticado, semEscopo, naoEncontrado, invalido } = require('./erros');
 const { sha256, estavel } = require('./util');
+const { criarAtividades } = require('./atividades');
 
 const VERSAO = '1.0.0';
 const MAX_CORPO = 64 * 1024;
@@ -93,6 +94,8 @@ function criarApp({ store, pepper, now = () => new Date(), openapi, docsHtml }) 
     return r;
   }
 
+  const atividades = criarAtividades({ store, now, hojeStr, lerCorpo, comIdempotencia, auditar });
+
   // ---------- handlers de leitura ----------
   async function docOuErro() {
     const doc = await store.getUserDoc();
@@ -151,7 +154,10 @@ function criarApp({ store, pepper, now = () => new Date(), openapi, docsHtml }) 
     const dados = M.trophyList(doc.appData, doc.gameState, h).map((t) => M.trofeuApi(doc.appData, doc.gameState, h, t));
     return { status: 200, body: { dados, meta: { page: 1, per_page: dados.length, total: dados.length } } };
   };
-  const hResumo = async () => { const doc = await docOuErro(); return { status: 200, body: { dados: M.resumoApi(doc.appData, doc.gameState, hojeStr()) } }; };
+  const hResumo = async () => {
+    const doc = await docOuErro();
+    return { status: 200, body: { dados: { ...M.resumoApi(doc.appData, doc.gameState, hojeStr()), atividades_hoje: await atividades.deHoje() } } };
+  };
 
   // ---------- handlers de escrita ----------
   function mergeGanhos(a, b) {
@@ -295,6 +301,7 @@ function criarApp({ store, pepper, now = () => new Date(), openapi, docsHtml }) 
     { metodo: 'PATCH', caminho: '/itens/:id', escopo: 'write', h: hAlterarItem },
     { metodo: 'DELETE', caminho: '/itens/:id', escopo: 'write', h: hExcluirItem },
     { metodo: 'POST', caminho: '/itens/:id/avancar-fase', escopo: 'write', h: hAvancarFase },
+    ...atividades.rotas,
   ];
   function casar(caminho) {
     const partes = caminho.split('/').filter(Boolean);
