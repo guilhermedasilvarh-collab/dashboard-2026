@@ -4,7 +4,12 @@
 // na nuvem (dashboard2026 e dashboard2026_jogo) — tratados como uma unidade só para a API.
 const { clone } = require('./util');
 class MemoryStore {
-  constructor(doc) { this.doc = clone(doc); this.keys = new Map(); this.idem = new Map(); this.audit = []; this.seq = 0; }
+  constructor(doc) { this.doc = clone(doc); this.keys = new Map(); this.idem = new Map(); this.audit = []; this.seq = 0; this.tarefas = new Map(); }
+  async listTarefas() { return [...this.tarefas.values()].map(clone); }
+  async getTarefa(id) { return clone(this.tarefas.get(id)) || null; }
+  async setTarefa(id, t) { this.tarefas.set(id, clone(t)); }
+  async removeTarefa(id) { this.tarefas.delete(id); }
+  async transactGame(fn) { const g = clone(this.doc.gameState); const out = fn(g); this.doc.gameState = g; return out; }
   async getUserDoc() { return clone(this.doc); }
   // fn(doc) recebe um clone de { appData, gameState }, mutando-o à vontade (ou reatribuindo
   // doc.appData/doc.gameState), e devolve { result }. O doc inteiro é regravado depois.

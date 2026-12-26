@@ -89,6 +89,20 @@ Base: `/api/v1`. Datas em `YYYY-MM-DD`; timestamps ISO 8601 com fuso fixo Americ
 | DELETE | `/itens/{id}` | write | exclui um item (não mexe em XP retroativamente) |
 | POST | `/itens/{id}/avancar-fase` | write | avança 1 fase (aplica XP/missões/ofensiva/troféus) |
 
+### Atividades do dia (app Órbita Hoje)
+
+| Método | Rota | Escopo | O que faz |
+|---|---|---|---|
+| GET | `/atividades?data=hoje` | read | lista as atividades; filtros `data` e `status` |
+| GET | `/atividades/{id}` | read | detalhe |
+| POST | `/atividades` | write | cria: `titulo`, `detalhes`, `prioridade` (BAIXA/MEDIA/ALTA), `data` |
+| PATCH | `/atividades/{id}` | write | altera; `status` = A FAZER, FAZENDO ou CONCLUIDA |
+| DELETE | `/atividades/{id}` | write | exclui |
+
+Concluir soma XP (baixa 10, média 15, alta 25; +30 ao concluir 3 ou mais no dia) e reabrir
+devolve. O `GET /resumo` traz também `atividades_hoje`. Elas ficam em `orbita_hoje/tarefas`;
+o app precisa que as regras do Realtime Database liberem o nó `orbita_hoje` para o seu UID.
+
 ### Mundos e status
 
 Mundos: `metas`, `series`, `animes`, `filmes`, `jogos`, `livros` (os mesmos 6 do app).

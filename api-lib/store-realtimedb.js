@@ -15,6 +15,7 @@ const COL_CHAVES = 'api_chaves';
 const COL_CHAVES_HASH = 'api_chaves_por_hash';
 const COL_IDEM = 'api_idempotencia';
 const COL_AUDIT = 'api_auditoria';
+const NO_TAREFAS = 'orbita_hoje/tarefas';
 
 function criarStore({ db, uid }) {
   if (!uid) throw new Error('APP_USER_UID não informado.');
@@ -85,7 +86,22 @@ function criarStore({ db, uid }) {
   async function putIdem(id, rec) { await db.ref(`${COL_IDEM}/${id}`).set(rec); }
   async function addAudit(rec) { await db.ref(COL_AUDIT).push(rec); }
 
-  return { getUserDoc, transactUserDoc, findKeyByHash, createKey, listKeys, getKey, updateKey, getIdem, putIdem, addAudit };
+  async function listTarefas() {
+    const snap = await db.ref(NO_TAREFAS).once('value');
+    return Object.values(snap.val() || {});
+  }
+  async function getTarefa(id) { return (await db.ref(`${NO_TAREFAS}/${id}`).once('value')).val(); }
+  async function setTarefa(id, t) { await db.ref(`${NO_TAREFAS}/${id}`).set(t); }
+  async function removeTarefa(id) { await db.ref(`${NO_TAREFAS}/${id}`).remove(); }
+  // Regrava só o progresso do jogo, sem tocar nos itens (dashboard2026).
+  async function transactGame(fn) {
+    const game = (await gameRef().once('value')).val() || defaultGame();
+    const out = fn(game);
+    await gameRef().set(game);
+    return out;
+  }
+
+  return { listTarefas, getTarefa, setTarefa, removeTarefa, transactGame, getUserDoc, transactUserDoc, findKeyByHash, createKey, listKeys, getKey, updateKey, getIdem, putIdem, addAudit };
 }
 
 function storeDoAmbiente(env = process.env) {

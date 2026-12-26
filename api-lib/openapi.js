@@ -7,6 +7,7 @@ const respLista = (ref) => ({ description: 'OK', content: { 'application/json': 
 const q = (name, schema, description) => ({ name, in: 'query', required: false, schema, description });
 const pag = [q('page', { type: 'integer', minimum: 1, default: 1 }, 'Página.'), q('per_page', { type: 'integer', minimum: 1, maximum: 200, default: 50 }, 'Itens por página.')];
 const idParam = { name: 'id', in: 'path', required: true, schema: { type: 'string', example: 'series_0' }, description: 'Identificador do item (sem dois-pontos — usa "_").' };
+const idAtividade = { name: 'id', in: 'path', required: true, schema: { type: 'string' }, description: 'Identificador da atividade.' };
 const idem = { name: 'Idempotency-Key', in: 'header', required: false, schema: { type: 'string', maxLength: 200 }, description: 'Repetir a mesma chave com o mesmo corpo devolve a resposta original sem executar de novo (cabeçalho Idempotent-Replay: true).' };
 const errosLeitura = { 401: erro('Chave ausente, inválida, revogada ou expirada.'), 422: erro('Parâmetro inválido.') };
 const errosEscrita = { 401: erro('Chave ausente, inválida, revogada ou expirada.'), 403: erro('A chave não tem escopo "write".'), 422: erro('Dados inválidos ou operação não permitida.') };
@@ -73,6 +74,15 @@ module.exports = function openapi(versao) {
           responses: { 200: resp('#/components/schemas/Item'), 404: erro('Item não encontrado.'), ...errosEscrita },
         },
       },
+      '/atividades': {
+        get: { tags: ['Leitura'], summary: 'Atividades do dia (app Órbita Hoje)', parameters: [q('data', { type: 'string', example: 'hoje' }, 'YYYY-MM-DD ou "hoje".'), q('status', { type: 'string', enum: ['A FAZER', 'FAZENDO', 'CONCLUIDA'] }, 'Filtra por status.')], responses: { 200: respLista('#/components/schemas/Atividade'), ...errosLeitura } },
+        post: { tags: ['Escrita'], summary: 'Cria uma atividade (data padrão: hoje)', parameters: [idem], requestBody: { required: true, content: { 'application/json': { schema: { allOf: [{ $ref: '#/components/schemas/CamposAtividade' }], required: ['titulo'] } } } }, responses: { 201: resp('#/components/schemas/Atividade', 'Criada'), ...errosEscrita } },
+      },
+      '/atividades/{id}': {
+        get: { tags: ['Leitura'], summary: 'Detalhe de uma atividade', parameters: [idAtividade], responses: { 200: respSimples('#/components/schemas/Atividade'), 404: erro('Atividade não encontrada.'), 401: errosLeitura[401] } },
+        patch: { tags: ['Escrita'], summary: 'Altera uma atividade; status CONCLUIDA soma XP (baixa 10, média 15, alta 25; +30 ao concluir 3 ou mais no dia)', parameters: [idAtividade, idem], requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/CamposAtividade' } } } }, responses: { 200: resp('#/components/schemas/Atividade'), 404: erro('Atividade não encontrada.'), ...errosEscrita } },
+        delete: { tags: ['Escrita'], summary: 'Exclui uma atividade', parameters: [idAtividade, idem], responses: { 200: { description: 'Excluída' }, 404: erro('Atividade não encontrada.'), ...errosEscrita } },
+      },
       '/missoes': { get: { tags: ['Leitura'], summary: 'Missões de hoje, baú diário e desafio da semana', responses: { 200: respSimples('#/components/schemas/Missoes'), ...errosLeitura } } },
       '/trofeus': { get: { tags: ['Leitura'], summary: 'Troféus desbloqueados e progresso dos bloqueados', responses: { 200: respLista('#/components/schemas/Trofeu'), ...errosLeitura } } },
       '/resumo': { get: { tags: ['Leitura'], summary: 'Visão geral para o assistente: jogador, missões de hoje, itens em jogo e próximos prazos', responses: { 200: respSimples('#/components/schemas/Resumo'), ...errosLeitura } } },
@@ -113,6 +123,15 @@ module.exports = function openapi(versao) {
             chefao: { type: 'object', properties: { etapas_total: { type: 'integer', minimum: 2, maximum: 8 }, etapas_concluidas: { type: 'integer', minimum: 0 } }, description: 'Define/redefine a meta-chefão: total de golpes e quantos já foram dados.' },
           },
           example: { nota: 9 },
+        },
+        CamposAtividade: {
+          type: 'object', additionalProperties: false, minProperties: 1,
+          properties: { titulo: { type: 'string', maxLength: 80 }, detalhes: { type: 'string', maxLength: 240 }, prioridade: { type: 'string', enum: ['BAIXA', 'MEDIA', 'ALTA'] }, status: { type: 'string', enum: ['A FAZER', 'FAZENDO', 'CONCLUIDA'] }, data: { type: 'string', example: 'hoje', description: 'YYYY-MM-DD ou "hoje".' } },
+          example: { titulo: 'Enviar proposta', prioridade: 'ALTA', data: 'hoje' },
+        },
+        Atividade: {
+          type: 'object',
+          properties: { id: { type: 'string' }, titulo: { type: 'string' }, detalhes: { type: 'string' }, prioridade: { type: 'string', enum: ['BAIXA', 'MEDIA', 'ALTA'] }, status: { type: 'string', enum: ['A FAZER', 'FAZENDO', 'CONCLUIDA'] }, data: { type: 'string', format: 'date' }, criada_em: { type: ['string', 'null'], format: 'date-time' } },
         },
         Ganhos: {
           type: ['object', 'null'],
